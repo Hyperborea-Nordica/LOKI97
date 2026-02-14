@@ -1,0 +1,67 @@
+LOKI97 C Source (Reference)
+===========================
+
+loki97.c	- LOKI97 Algorithm C source
+loki97.h	- LOKI97 Algorithm C header (adapted from aes.h)
+
+aestest.c	- main program to run all AES test files on LOKI97
+aestime.c	- main program to compute timing stats on LOKI97
+
+test_cbc.c	- simple LOKI97 CBC mode test harness
+test_cfb1.c	- simple LOKI97 CFB1 mode test harness
+test_ecb.c	- simple LOKI97 ECB mode test harness
+
+Makefile	- Unix makefile to compile and link above programs
+
+
+To build programs either use do:
+	make
+or alternatively, compile and link each main program with loki97.o,
+ie do something like:
+	cc -c loki97.c
+	cc -o aestest aestest.c loki97.o
+	cc -o aestime aestime.c loki97.o
+	cc -o test_ecb test_ecb.c loki97.o etc
+
+To run the main programs:
+  aestest:	change into the directory with the test files, and run
+		aestest
+
+		aestest -h	lists other options available
+
+  aestime:	just run with no arguments to print timing stats,
+		aestime
+
+  test_ecb, test_cbc, test_cfb1:	all run with no args for a single test
+
+Windows CLI Utility
+-------------------
+
+New program:
+  loki97_cli.c  - Windows-friendly CLI for encrypt/decrypt (ECB/CBC/CFB1)
+
+Build on Windows with GCC/Clang (MinGW/MSYS or LLVM):
+  gcc -O2 -o loki97_cli loki97.c loki97_cli.c
+
+Build with Microsoft Visual C (Developer Command Prompt):
+  cl /O2 /Fe:loki97_cli.exe loki97.c loki97_cli.c
+
+Usage:
+  loki97_cli -mode ecb|cbc|cfb1 -enc|-dec -key HEX [-iv HEX] [-in FILE] [-out FILE] [--nopad]
+
+Notes:
+- Key sizes: 32/48/64 hex chars => 128/192/256-bit.
+- IV: 32 hex chars (128-bit) required for CBC and CFB1; optional for ECB.
+- Padding (ECB/CBC): PKCS#7 enabled by default on encrypt; removed on decrypt. Use --nopad to disable.
+- Input defaults to stdin; output defaults to stdout.
+
+Examples (PowerShell):
+  # Encrypt file with CBC + PKCS#7 padding
+  .\\loki97_cli.exe -mode cbc -enc -key 00112233445566778899AABBCCDDEEFF00112233445566778899AABBCCDDEEFF -iv 00000000000000000000000000000000 -in plain.bin -out cipher.bin
+
+  # Decrypt back
+  .\\loki97_cli.exe -mode cbc -dec -key 00112233445566778899AABBCCDDEEFF00112233445566778899AABBCCDDEEFF -iv 00000000000000000000000000000000 -in cipher.bin -out plain2.bin
+
+  # ECB without padding (input length multiple of 16)
+  .\\loki97_cli.exe -mode ecb -enc -key 00112233445566778899AABBCCDDEEFF -in in.bin -out out.bin --nopad
+
